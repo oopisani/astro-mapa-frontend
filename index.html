@@ -1,246 +1,192 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Leaflet - Mapa de Observação e UAPs</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <style>
-        #map { height: 100vh; width: 100%; }
-        body { margin: 0; padding: 0; font-family: Arial, sans-serif; }
-        .leaflet-popup-content { 
-            width: 300px !important; 
-            max-height: 400px; 
-            overflow-y: auto; 
-            padding-right: 5px;
-        }
-        .form-label { font-weight: bold; font-size: 13px; margin: 10px 0 3px 0; display: block; color: #333; }
-        .form-input, .form-select, .form-textarea { width: 100%; padding: 5px; box-sizing: border-box; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Astro Mapa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="modo-home">
 
-    <div id="map"></div>
+<header class="site-header">
+  <a class="brand" href="#inicio" onclick="event.preventDefault(); abrirTela('inicio')">
+    <svg class="brand-ico" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true">
+      <rect x="3" y="0" width="1" height="7" fill="#67e8f9"/>
+      <rect x="0" y="3" width="7" height="1" fill="#67e8f9"/>
+      <rect x="2" y="2" width="3" height="3" fill="#15c7f9"/>
+      <rect x="3" y="3" width="1" height="1" fill="#ffffff"/>
+    </svg>
+    Astro Mapa
+  </a>
+  <nav class="nav" aria-label="Navegação principal">
+    <a class="l" data-tela="como-usar" href="#como-usar">Como usar</a>
+    <a class="l" data-tela="poluicao" href="#poluicao">Saiba mais</a>
+    <a class="l" data-tela="mapa" href="#mapa">Mapa</a>
+    <a class="l" data-tela="sobre" href="#sobre">Sobre</a>
+  </nav>
+</header>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    
-    <script>
-        const map = L.map('map', { doubleClickZoom: false }).setView([-27.6146, -48.6331], 12);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+<!-- TELA 1: INÍCIO (ESTÁTICO, TELA CHEIA) -->
+<main id="view-home">
+  <div class="hero-conteudo">
+    <h1 class="hero-titulo">Cada ponto <span>guarda um céu</span>.</h1>
+    <p class="hero-lead">Adicione um ponto ao mapa, relate a visibilidade das estrelas na sua região e ajude a revelar onde a noite ainda resiste no Brasil.</p>
+    <div class="hero-acoes">
+      <button type="button" class="btn-explorar-mapa" onclick="abrirTela('mapa')">
+        Estou pronto
+        <svg class="seta-explorar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <polyline points="14 6 20 12 14 18"></polyline>
+        </svg>
+      </button>
+    </div>
+  </div>
+</main>
 
-        let marcadorTemporario = null;
+<!-- TELA 2: MAPA INTERATIVO -->
+<div id="view-mapa" class="tela-oculta">
+  <div class="mapa-topo">
+    <p class="mapa-dica">
+      <span>Dê <b>dois cliques</b> (ou toque e segure) no mapa para registrar o céu.</span>
+    </p>
+  </div>
+  <div class="mobile-map-bar" id="mobile-map-bar">
+    <button type="button" id="btn-loc-mobile" class="btn-loc-mobile" title="Ir para onde estou agora">Minha localização</button>
+    <div id="mobile-search-slot" class="mobile-search-slot"></div>
+  </div>
+  <div id="map-container" role="application" aria-label="Mapa para escolher um local"></div>
+</div>
 
-        map.on('dblclick', function(e) {
-            const lat = e.latlng.lat; 
-            const lng = e.latlng.lng; 
+<!-- TELA 3: COMO USAR -->
+<div id="view-como-usar" class="tela-interna tela-oculta">
+  <section id="como-usar" class="conteudo-box">
+    <h2>Como usar</h2>
+    <p style="margin: 0 0 28px; color: var(--mute);">O Astro Mapa é aberto e colaborativo, sem necessidade de cadastro. Qualquer pessoa pode explorar registros existentes ou mapear novos pontos de observação em todo o Brasil.</p>
 
-            if (marcadorTemporario) { map.removeLayer(marcadorTemporario); }
+    <div class="step">
+      <i>1</i>
+      <div>
+        <b>Procure o seu céu</b>
+        <p>Clique em "Minha localização" para centralizar o mapa onde você está ou use a barra de busca para pesquisar cidades, praias, mirantes, serras e estradas em qualquer região do país.</p>
+      </div>
+    </div>
 
-            marcadorTemporario = L.marker([lat, lng]).addTo(map);
+    <div class="step">
+      <i>2</i>
+      <div>
+        <b>Deixe o seu pino</b>
+        <div class="pino-modos">
+          <div class="pino-modo">
+            <svg viewBox="0 0 11 9" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="1" y="0" width="9" height="1" fill="#9db8ff"/>
+              <rect x="0" y="1" width="1" height="5" fill="#9db8ff"/>
+              <rect x="10" y="1" width="1" height="5" fill="#9db8ff"/>
+              <rect x="1" y="1" width="9" height="5" fill="#050816"/>
+              <rect x="2" y="2" width="2" height="1" fill="#8efdfe"/>
+              <rect x="2" y="4" width="4" height="1" fill="#67e8f9" opacity=".5"/>
+              <rect x="1" y="6" width="9" height="1" fill="#9db8ff"/>
+              <rect x="4" y="7" width="3" height="1" fill="#5a6aa8"/>
+              <rect x="3" y="8" width="5" height="1" fill="#9db8ff"/>
+            </svg>
+            <div>
+              <strong>No PC</strong>
+              <span>Dê dois cliques ou clique com o botão direito no local escolhido.</span>
+            </div>
+          </div>
+          <div class="pino-modo">
+            <svg viewBox="0 0 7 11" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="1" y="0" width="5" height="1" fill="#9db8ff"/>
+              <rect x="0" y="1" width="1" height="9" fill="#9db8ff"/>
+              <rect x="6" y="1" width="1" height="9" fill="#9db8ff"/>
+              <rect x="1" y="1" width="5" height="9" fill="#050816"/>
+              <rect x="2" y="2" width="2" height="1" fill="#8efdfe"/>
+              <rect x="2" y="4" width="3" height="1" fill="#67e8f9" opacity=".5"/>
+              <rect x="3" y="8" width="1" height="1" fill="#ffbd94"/>
+              <rect x="1" y="10" width="5" height="1" fill="#9db8ff"/>
+            </svg>
+            <div>
+              <strong>No celular</strong>
+              <span>Toque e segure no ponto do mapa para abrir o formulário.</span>
+            </div>
+          </div>
+        </div>
+        <p>Informe o tipo de lugar, a facilidade de acesso, a segurança e a visibilidade das estrelas, de céus ofuscados pela luz urbana até noites em que a Via Láctea aparece a olho nu. Se quiser, adicione um relato ou registre um avistamento incomum (OVNI/UAP).</p>
+      </div>
+    </div>
 
-            const meuFormulario = `
-                <h3 style="margin-top:0; color:#2c3e50;">Novo Registro de Local</h3>
+    <div class="step" style="margin-bottom: 0;">
+      <i>3</i>
+      <div>
+        <b>Olhe para cima</b>
+        <p>Toque nos pinos luminosos deixados por outros observadores para ver a qualidade do céu, os relatos e as coordenadas exatas. Use o mapa para descobrir onde o céu escuro ainda resiste e planejar sua próxima observação.</p>
+      </div>
+    </div>
+  </section>
+</div>
 
-                <label class="form-label">Nome do local (opcional):</label>
-                <input type="text" id="nome_local" class="form-input" placeholder="Ex: Morro da Cruz">
+<!-- TELA 4: EXPLORE O ASSUNTO (POLUIÇÃO LUMINOSA) -->
+<div id="view-poluicao" class="tela-interna tela-oculta">
+  <section id="poluicao" class="conteudo-box">
+    <h2>Poluição luminosa</h2>
+    <p>Poluição luminosa é o excesso ou mau uso de luz artificial à noite, vindo de postes, fachadas, painéis de LED e estacionamentos. Esse brilho se espalha pela atmosfera (<em>skyglow</em>), apaga as estrelas e altera ciclos naturais que existem há milhares de anos.</p>
 
-                <label class="form-label">Tipo de Localização:</label>
-                <select id="tipo_local" class="form-select">
-                    <option value="Morro">Morro — Elevação natural do terreno</option>
-                    <option value="Planície">Planície — Área predominantemente plana</option>
-                    <option value="Planalto">Planalto — Área elevada</option>
-                    <option value="Montanha/Serra">Montanha/Serra — Grandes elevações</option>
-                    <option value="Vale">Vale — Área mais baixa</option>
-                    <option value="Praia/Litoral">Praia/Litoral — Área costeira</option>
-                    <option value="Mirante">Mirante — Vista aberta</option>
-                    <option value="Campo Aberto">Campo aberto</option>
-                    <option value="Área Urbana">Área urbana</option>
-                    <option value="Outro">Outro</option>
-                </select>
+    <div class="skyscene"><svg viewBox="0 0 64 28" shape-rendering="crispEdges" role="img" aria-label="Uma pequena cidade à noite: um poste joga luz para o céu, formando o brilho do skyglow, enquanto uma pessoa passa caminhando"><defs><radialGradient id="g2" cx="50%" cy="100%" r="75%"><stop offset="0" stop-color="#ffbd94" stop-opacity=".5"/><stop offset=".5" stop-color="#9db8ff" stop-opacity=".18"/><stop offset="1" stop-color="#9db8ff" stop-opacity="0"/></radialGradient><linearGradient id="u2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd7b5" stop-opacity=".55"/><stop offset="1" stop-color="#ffd7b5" stop-opacity="0"/></linearGradient></defs><ellipse cx="32" cy="28" rx="32" ry="22" fill="url(#g2)"/><polygon class="luz-cima" points="29,10 34,10 48,0 15,0" fill="url(#u2)"/><g class="estrelas-ceu" fill="#9db8ff"><rect x="4" y="2" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/><rect x="58" y="3" width="1" height="1"/><rect x="53" y="7" width="1" height="1"/><rect x="60" y="11" width="1" height="1"/></g><g class="estrelas-ceu" fill="#ffd7b5" opacity=".7"><rect x="27" y="4" width="1" height="1"/><rect x="37" y="3" width="1" height="1"/><rect x="32" y="6" width="1" height="1"/></g><g fill="#050816"><rect x="2" y="16" width="7" height="10"/><rect x="10" y="12" width="6" height="14"/><rect x="17" y="18" width="6" height="8"/><rect x="42" y="15" width="7" height="11"/><rect x="50" y="10" width="7" height="16"/><rect x="58" y="17" width="5" height="9"/></g><g fill="#ffd7b5"><rect x="4" y="18" width="1" height="1"/><rect x="6" y="21" width="1" height="1"/><rect x="12" y="15" width="1" height="1"/><rect x="13" y="20" width="1" height="1"/><rect x="19" y="21" width="1" height="1"/><rect x="44" y="18" width="1" height="1"/><rect x="46" y="22" width="1" height="1"/><rect x="52" y="13" width="1" height="1"/><rect x="54" y="18" width="1" height="1"/><rect x="60" y="20" width="1" height="1"/></g><rect x="0" y="26" width="64" height="2" fill="#0b1030"/><polygon points="30,12 33,12 43,26 20,26" fill="#ffbd94" opacity=".13"/><rect x="31" y="11" width="1" height="15" fill="#3a4a7a"/><rect x="29" y="10" width="5" height="1" fill="#3a4a7a"/><rect x="30" y="11" width="3" height="1" fill="#fff1e6"/><rect x="38" y="20" width="2" height="2" fill="#ffd7b5"/><rect x="37" y="22" width="4" height="3" fill="#9db8ff"/><rect x="37" y="25" width="1" height="1" fill="#5a6aa8"/><rect x="40" y="25" width="1" height="1" fill="#5a6aa8"/></svg></div>
 
-                <label class="form-label">O local é seguro?</label>
-                <input type="radio" name="seguro" value="Sim" id="seguro_sim"> <label for="seguro_sim">Sim</label>
-                <input type="radio" name="seguro" value="Não" id="seguro_nao"> <label for="seguro_nao">Não</label>
+    <h3>Como isso afeta nosso dia a dia?</h3>
+    <div class="moon-box">
+      <div class="sp"><svg viewBox="0 0 7 11" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="4" height="1" fill="#f1e6c2"/><rect x="2" y="1" width="4" height="1" fill="#f1e6c2"/><rect x="1" y="2" width="4" height="1" fill="#f1e6c2"/><rect x="1" y="3" width="3" height="1" fill="#f1e6c2"/><rect x="0" y="4" width="4" height="1" fill="#f1e6c2"/><rect x="0" y="5" width="4" height="1" fill="#f1e6c2"/><rect x="0" y="6" width="4" height="1" fill="#f1e6c2"/><rect x="1" y="7" width="3" height="1" fill="#f1e6c2"/><rect x="1" y="8" width="4" height="1" fill="#f1e6c2"/><rect x="2" y="9" width="4" height="1" fill="#f1e6c2"/><rect x="3" y="10" width="4" height="1" fill="#f1e6c2"/></svg></div>
+      <div><p>A escuridão calibra nosso ritmo circadiano (sono e vigília). Estudos sobre ALAN (<em>Artificial Light At Night</em>) mostram que a superexposição à luz urbana rompe esse relógio biológico e está ligada ao aumento de ansiedade e depressão. Além disso, perder o céu estrelado nos priva do <em>awe</em> (deslumbramento), um regulador natural que reduz o estresse e acalma a mente.</p></div>
+    </div>
 
-                <label class="form-label">O acesso é fácil?</label>
-                <input type="radio" name="acesso" value="Sim" id="acesso_sim"> <label for="acesso_sim">Sim</label>
-                <input type="radio" name="acesso" value="Não" id="acesso_nao"> <label for="acesso_nao">Não</label>
+    <h3>E os animais?</h3>
+    <p>Grande parte da fauna depende da escuridão para sobreviver:</p>
+    <div class="animais-grid">
+      <div class="animal-card"><div class="sp"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="0" width="3" height="1" fill="#9fe3c1"/><rect x="2" y="1" width="5" height="1" fill="#9fe3c1"/><rect x="0" y="2" width="1" height="1" fill="#9fe3c1"/><rect x="2" y="2" width="5" height="1" fill="#8fd9b6"/><rect x="8" y="2" width="1" height="1" fill="#9fe3c1"/><rect x="0" y="3" width="2" height="1" fill="#9fe3c1"/><rect x="2" y="3" width="1" height="1" fill="#8fd9b6"/><rect x="3" y="3" width="1" height="1" fill="#5aa88a"/><rect x="4" y="3" width="1" height="1" fill="#8fd9b6"/><rect x="5" y="3" width="1" height="1" fill="#5aa88a"/><rect x="6" y="3" width="1" height="1" fill="#8fd9b6"/><rect x="7" y="3" width="2" height="1" fill="#9fe3c1"/><rect x="2" y="4" width="2" height="1" fill="#8fd9b6"/><rect x="4" y="4" width="1" height="1" fill="#5aa88a"/><rect x="5" y="4" width="2" height="1" fill="#8fd9b6"/><rect x="0" y="5" width="2" height="1" fill="#9fe3c1"/><rect x="2" y="5" width="1" height="1" fill="#8fd9b6"/><rect x="3" y="5" width="1" height="1" fill="#5aa88a"/><rect x="4" y="5" width="1" height="1" fill="#8fd9b6"/><rect x="5" y="5" width="1" height="1" fill="#5aa88a"/><rect x="6" y="5" width="1" height="1" fill="#8fd9b6"/><rect x="7" y="5" width="2" height="1" fill="#9fe3c1"/><rect x="0" y="6" width="1" height="1" fill="#9fe3c1"/><rect x="2" y="6" width="5" height="1" fill="#8fd9b6"/><rect x="8" y="6" width="1" height="1" fill="#9fe3c1"/><rect x="3" y="7" width="3" height="1" fill="#8fd9b6"/><rect x="4" y="8" width="1" height="1" fill="#9fe3c1"/></svg></div><h4>Tartarugas marinhas</h4><p>Filhotes se guiam pela luz natural do oceano; luzes na praia os atraem para a cidade.</p></div>
+      <div class="animal-card"><div class="sp"><svg viewBox="0 0 11 6" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="1" height="1" fill="#9db8ff"/><rect x="9" y="0" width="1" height="1" fill="#9db8ff"/><rect x="0" y="1" width="3" height="1" fill="#9db8ff"/><rect x="8" y="1" width="3" height="1" fill="#9db8ff"/><rect x="1" y="2" width="4" height="1" fill="#9db8ff"/><rect x="6" y="2" width="4" height="1" fill="#9db8ff"/><rect x="2" y="3" width="7" height="1" fill="#9db8ff"/><rect x="4" y="4" width="3" height="1" fill="#9db8ff"/><rect x="5" y="5" width="1" height="1" fill="#9db8ff"/></svg></div><h4>Aves migratórias</h4><p>Usam o céu para navegar; a claridade urbana desorienta rotas e causa colisões com prédios.</p></div>
+      <div class="animal-card"><div class="sp"><svg viewBox="0 0 11 6" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="0" width="3" height="1" fill="#ffd7b5"/><rect x="7" y="0" width="3" height="1" fill="#ffd7b5"/><rect x="0" y="1" width="5" height="1" fill="#ffd7b5"/><rect x="6" y="1" width="5" height="1" fill="#ffd7b5"/><rect x="0" y="2" width="5" height="1" fill="#ffd7b5"/><rect x="5" y="2" width="1" height="1" fill="#a07a5c"/><rect x="6" y="2" width="5" height="1" fill="#ffd7b5"/><rect x="1" y="3" width="4" height="1" fill="#ffd7b5"/><rect x="5" y="3" width="1" height="1" fill="#a07a5c"/><rect x="6" y="3" width="4" height="1" fill="#ffd7b5"/><rect x="2" y="4" width="3" height="1" fill="#ffd7b5"/><rect x="5" y="4" width="1" height="1" fill="#a07a5c"/><rect x="6" y="4" width="3" height="1" fill="#ffd7b5"/><rect x="3" y="5" width="2" height="1" fill="#ffd7b5"/><rect x="6" y="5" width="2" height="1" fill="#ffd7b5"/></svg></div><h4>Insetos noturnos</h4><p>Atraídos por lâmpadas, perdem seus padrões de voo, alimentação e reprodução.</p></div>
+      <div class="animal-card"><div class="sp"><svg viewBox="0 0 11 5" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="1" height="1" fill="#b4a7e8"/><rect x="10" y="0" width="1" height="1" fill="#b4a7e8"/><rect x="0" y="1" width="2" height="1" fill="#b4a7e8"/><rect x="3" y="1" width="1" height="1" fill="#b4a7e8"/><rect x="7" y="1" width="1" height="1" fill="#b4a7e8"/><rect x="9" y="1" width="2" height="1" fill="#b4a7e8"/><rect x="0" y="2" width="11" height="1" fill="#b4a7e8"/><rect x="1" y="3" width="2" height="1" fill="#b4a7e8"/><rect x="4" y="3" width="3" height="1" fill="#b4a7e8"/><rect x="8" y="3" width="2" height="1" fill="#b4a7e8"/><rect x="2" y="4" width="1" height="1" fill="#b4a7e8"/><rect x="5" y="4" width="1" height="1" fill="#b4a7e8"/><rect x="8" y="4" width="1" height="1" fill="#b4a7e8"/></svg></div><h4>Mamíferos noturnos</h4><p>Alteram rotas de caça e circulação para fugir de áreas iluminadas.</p></div>
+    </div>
 
-                <label class="form-label">Visibilidade das Estrelas:</label>
-                <select id="visibilidade" class="form-select">
-                    <option value="Excelente">Excelente — Via Láctea visível</option>
-                    <option value="Boa">Boa — Muitas estrelas</option>
-                    <option value="Moderada">Moderada — Alguma poluição luminosa</option>
-                    <option value="Baixa">Baixa — Poucas estrelas</option>
-                    <option value="Muito Baixa">Muito baixa — Encoberto/Iluminado</option>
-                    <option value="Não sei informar">Não sei informar</option>
-                </select>
+    <h3>O quanto do céu estamos perdendo?</h3>
+    <p>Um estudo liderado por Fabio Falchi (<em>Science Advances</em>, 2016) cruzou dados de satélites e mais de 35 mil observações para mapear o brilho artificial do céu:</p>
+    <div class="stats"><div><b>+80%</b><span>vive sob céus poluídos</span></div><div><b>+1/3</b><span>não vê a Via Láctea</span></div></div>
+    <figure class="mapfig"><img alt="Releitura ilustrativa em pixel art do mapa da luminosidade artificial do céu na América do Sul, inspirada em Falchi et al. (2016)" src="mapa-8.png" style="image-rendering:pixelated;filter:none"><figcaption>Releitura ilustrativa em pixel art inspirada em FALCHI et al. (2016)</figcaption></figure>
+    <p>No mapa, áreas em <b style="color:#ff6b6b">vermelho</b>, <b style="color:#f1e6c2">amarelo</b> e branco concentram a maior poluição (litoral e grandes centros do Sul e Sudeste). Já as regiões em azul-escuro e cinza indicam céus preservados.</p>
 
-                <label class="form-label">Houve avistamento de OVNI / UAP?</label>
-                <input type="radio" name="ovni" value="Sim" id="ovni_sim"> <label for="ovni_sim">Sim</label>
-                <input type="radio" name="ovni" value="Não" id="ovni_nao" checked> <label for="ovni_nao">Não</label>
+    <h3>Como podemos mudar esse cenário?</h3>
+    <p>A poluição luminosa é um problema estrutural e <span class="cor">exige mais do que apagar a luz de casa</span>:</p>
+    <ul class="ways">
+      <li><b>Políticas públicas</b><br>Cobrar leis e fiscalização contra emissão excessiva de luz.</li>
+      <li><b>Iluminação inteligente</b><br>Luminárias voltadas para o chão, sem desperdiçar luz para o céu.</li>
+      <li><b>Setor privado</b><br>Reduzir letreiros e painéis de LED fora do horário de pico.</li>
+      <li><b>Ciência cidadã</b><br>Mapear céus escuros e apoiar iniciativas de preservação.</li>
+    </ul>
+  </section>
+</div>
 
-                <!-- NOVO CAMPO: DATA E HORA DO AVISTAMENTO -->
-                <label class="form-label">Se sim, quando ocorreu?</label>
-                <input type="datetime-local" id="data_ovni" class="form-input">
+<!-- TELA 5: SOBRE -->
+<div id="view-sobre" class="tela-interna tela-oculta">
+  <section id="sobre" class="conteudo-box">
+    <h2>Sobre</h2>
+    <div class="bio">
+      <p>O Astro Mapa nasceu de uma infância sob o céu aberto e de uma lição que aprendi aos <span style="font-family: var(--ui);">13</span> anos: a escuridão também precisa ser protegida.</p>
+      <figure class="cena"><svg viewBox="0 0 60 24" shape-rendering="crispEdges" role="img" aria-label="Uma tartaruga filhote caminhando em direção à luz de um poste, longe do mar"><rect x="0" y="17" width="22" height="7" fill="#1c2fb8"/><rect x="0" y="17" width="22" height="1" fill="#8efdfe"/><rect x="0" y="19" width="22" height="1" fill="#1491f0"/><rect x="22" y="21" width="38" height="3" fill="#0b1030"/><polygon class="cone" points="43,7 46,7 54,21 35,21" fill="#ffbd94" opacity=".2"/><rect x="48" y="4" width="1" height="18" fill="#3a4a7a"/><rect x="44" y="4" width="5" height="1" fill="#3a4a7a"/><rect x="43" y="5" width="3" height="2" fill="#ffbd94"/><rect x="38" y="19" width="4" height="2" fill="#9fe3c1"/><rect x="43" y="20" width="2" height="1" fill="#9fe3c1"/><rect x="38" y="21" width="1" height="1" fill="#9fe3c1"/><rect x="41" y="21" width="1" height="1" fill="#9fe3c1"/><rect x="6" y="3" width="1" height="1" fill="#9db8ff"/><rect x="18" y="7" width="1" height="1" fill="#a8ecf5"/><rect x="29" y="2" width="1" height="1" fill="#9db8ff"/></svg></figure>
+      <p>Na época, descobri como a iluminação artificial nas praias desorienta filhotes de tartarugas marinhas, afastando-os do mar. Foi essa história que me inspirou a desenhar, a pedido da minha professora de Geografia, <b>um cartaz em defesa dos animais afetados pela poluição luminosa</b>, meu primeiro jeito de chamar atenção para um problema que quase ninguém percebia.</p>
+      <p>Anos depois, troquei o papel pelo código, mas mantive a mesma causa. O Astro Mapa surgiu da vontade de <b>unir tecnologia e ciência cidadã com um olhar voltado para o nosso próprio país</b>. O Brasil guarda uma imensidão de paisagens e alguns dos céus mais ricos do hemisfério sul, mas quase todas as ferramentas de astronomia acabam olhando lá para fora. Eu queria um espaço feito aqui, para valorizar o que é nosso, registrar como está a noite em cada canto do território e redescobrir onde as estrelas ainda resistem às luzes das cidades.</p>
+      <p>Criei este mapa para registrar céus, preservar memórias e lembrar que, acima do brilho urbano, <b>existe um universo inteiro que merece continuar visível</b>.</p>
+      <p class="agradecimento">Dedicado a todos que ainda olham para cima.</p>
+      <footer>© 2026 Astro Mapa · Bruna Pisani</footer>
+    </div>
+  </section>
+</div>
 
-                <label class="form-label">Momento Significante (opcional):</label>
-                <textarea id="momento" class="form-textarea" rows="3" placeholder="Ex: Acampamento com amigos..."></textarea>
-                
-                <br><br>
-                <button onclick="salvarPonto(${lat}, ${lng})" style="width: 100%; padding: 10px; background-color: #2c3e50; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Salvar Informações</button>
-            `;
-
-            marcadorTemporario.bindPopup(meuFormulario).openPopup();
-        });
-
-        function pegarValorRadio(nomeDoGrupo) {
-            const opcoes = document.getElementsByName(nomeDoGrupo);
-            for (let opcao of opcoes) {
-                if (opcao.checked) return opcao.value;
-            }
-            return "Não informado"; 
-        }
-
-        function salvarPonto(lat, lng) {
-            const nomeLocal = document.getElementById('nome_local').value;
-            const tipoLocal = document.getElementById('tipo_local').value;
-            const seguro = pegarValorRadio('seguro');
-            const acesso = pegarValorRadio('acesso');
-            const visibilidade = document.getElementById('visibilidade').value;
-            const ovni = pegarValorRadio('ovni');
-            
-        
-            const dataOvniInput = document.getElementById('data_ovni').value;
-            const momento = document.getElementById('momento').value;
-            
-        
-            const dataOvniBanco = dataOvniInput ? new Date(dataOvniInput).toISOString() : null;
-
-    
-            const dadosParaAPI = {
-                latitude: lat,
-                longitude: lng,
-                name: nomeLocal,
-                locationType: tipoLocal,
-                isSafe: seguro === 'Sim', // Transforma "Sim" em true, o resto em false
-                easyAccess: acesso === 'Sim',
-                starVisibility: visibilidade,
-                uapSighting: ovni === 'Sim',
-                uapSightingDateTime: ovni === 'Sim' ? dataOvniBanco : null, 
-                significantMoment: momento,
-                createdAt: new Date().toISOString()
-            };
-
-            fetch('https://astro-mapa.onrender.com/api/v1/pins', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(dadosParaAPI)
-            })
-            .then(resposta => {
-                if (!resposta.ok) throw new Error('Erro ao salvar no banco.');
-                return resposta.json();
-            })
-            .then(dadosRetornados => {
-                map.removeLayer(marcadorTemporario);
-                marcadorTemporario = null;
-
-                const marcadorDefinitivo = L.marker([lat, lng]).addTo(map);
-                const dataVisivel = new Date().toLocaleString('pt-BR');
-
-            
-                let textoAvistamento = 'Não';
-                if (ovni === 'Sim') {
-                    let dataExibicao = dataOvniInput ? new Date(dataOvniInput).toLocaleString('pt-BR') : 'Data não informada';
-                    textoAvistamento = `<span style="color:red; font-weight:bold;">SIM 🛸</span> <br><small>(${dataExibicao})</small>`;
-                }
-
-                const balaoHTML = `
-                    <h3 style="margin: 0 0 10px 0; color:#2c3e50;">${nomeLocal || "Local sem nome"}</h3>
-                    <div style="font-size: 13px; line-height: 1.5;">
-                        <b>Tipo:</b> ${tipoLocal}<br>
-                        <b>Seguro:</b> ${seguro} | <b>Acesso Fácil:</b> ${acesso}<br>
-                        <b>Visibilidade:</b> ${visibilidade}<br>
-                        <b>Avistamento OVNI/UAP:</b> ${textoAvistamento}<br>
-                        
-                        <hr style="border: 0; border-top: 1px solid #ccc; margin: 10px 0;">
-                        
-                        <b>Momento Especial:</b><br>
-                        <i style="color: #555;">"${momento || "Nenhum registro especial."}"</i><br>
-                        
-                        <hr style="border: 0; border-top: 1px solid #ccc; margin: 10px 0;">
-                        <div style="font-size: 10px; color: gray; text-align: right;">
-                            Adicionado em: ${dataVisivel}<br>
-                            Lat: ${lat.toFixed(4)} | Lng: ${lng.toFixed(4)}
-                        </div>
-                    </div>
-                `;
-                
-                marcadorDefinitivo.bindPopup(balaoHTML).openPopup();
-            })
-            .catch(erro => {
-                console.error(erro);
-                alert("Não foi possível conectar ao servidor. Verifique se o backend está rodando na porta 8080.");
-            });
-        }
-
-        // FUNÇÃO QUE DESENHA OS PINOS QUE VIERAM DO BANCO DE DADOS
-        function adicionarMarcadorNoMapa(ponto) {
-            const marcador = L.marker([ponto.latitude, ponto.longitude]).addTo(map);
-            
-            const dataVisivel = new Date(ponto.createdAt).toLocaleString('pt-BR');
-            
-            let textoAvistamento = 'Não';
-            if (ponto.uapSighting) {
-                let dataExibicao = ponto.uapSightingDateTime ? new Date(ponto.uapSightingDateTime).toLocaleString('pt-BR') : 'Data não informada';
-                textoAvistamento = `<span style="color:red; font-weight:bold;">SIM 🛸</span> <br><small>(${dataExibicao})</small>`;
-            }
-
-            const balaoHTML = `
-                <h3 style="margin: 0 0 10px 0; color:#2c3e50;">${ponto.name || "Local sem nome"}</h3>
-                <div style="font-size: 13px; line-height: 1.5;">
-                    <b>Tipo:</b> ${ponto.locationType}<br>
-                    <b>Seguro:</b> ${ponto.isSafe ? 'Sim' : 'Não'} | <b>Acesso Fácil:</b> ${ponto.easyAccess ? 'Sim' : 'Não'}<br>
-                    <b>Visibilidade:</b> ${ponto.starVisibility}<br>
-                    <b>Avistamento OVNI/UAP:</b> ${textoAvistamento}<br>
-                    
-                    <hr style="border: 0; border-top: 1px solid #ccc; margin: 10px 0;">
-                    
-                    <b>Momento Especial:</b><br>
-                    <i style="color: #555;">"${ponto.significantMoment || "Nenhum registro especial."}"</i><br>
-                    
-                    <hr style="border: 0; border-top: 1px solid #ccc; margin: 10px 0;">
-                    <div style="font-size: 10px; color: gray; text-align: right;">
-                        Adicionado em: ${dataVisivel}<br>
-                        Lat: ${ponto.latitude.toFixed(4)} | Lng: ${ponto.longitude.toFixed(4)}
-                    </div>
-                </div>
-            `;
-            
-            marcador.bindPopup(balaoHTML);
-        }
-
-        // BUSCA TODOS OS PONTOS DO BANCO DE DADOS AO CARREGAR A PÁGINA
-        function carregarPontosDoBanco() {
-            fetch('https://astro-mapa.onrender.com/api/v1/pins') 
-                .then(resposta => {
-                    if (!resposta.ok) throw new Error('Erro ao buscar os pontos.');
-                    return resposta.json();
-                })
-                .then(listaDePontos => {
-                    console.log("Pontos carregados com sucesso:", listaDePontos);
-                    listaDePontos.forEach(ponto => {
-                        adicionarMarcadorNoMapa(ponto);
-                    });
-                })
-                .catch(erro => {
-                    console.error("Erro ao carregar o mapa inicial:", erro);
-                });
-        }
-
-    
-        carregarPontosDoBanco();
-
-    </script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
