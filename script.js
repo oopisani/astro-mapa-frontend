@@ -369,7 +369,7 @@ function salvarPonto(lat, lng) {
       const minutos = erro.message.split(':')[1];
       alert(`Você já registrou 3 pontos seguidos. Aguarde cerca de ${minutos} minuto(s) para adicionar outro.`);
     } else {
-      alert("Não foi possível conectar ao servidor no momento. Tente novamente em alguns segundos.");
+      alert("Não foi possível salvar o ponto agora. Se você adicionou vários pontos seguidos, aguarde alguns minutos e tente de novo.");
     }
   });
 }
