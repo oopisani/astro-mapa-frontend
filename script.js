@@ -331,13 +331,26 @@ function salvarPonto(lat, lng) {
     return;
   }
 
+  const btnSalvar = document.querySelector('.btn-salvar');
+  if (btnSalvar) {
+    btnSalvar.disabled = true;
+    btnSalvar.textContent = 'Salvando...';
+  }
+
   fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: jsonString
   })
   .then(r => {
-    if (!r.ok) throw new Error('Erro ao salvar no banco.');
+    if (r.status === 429) {
+      const segundos = Number(r.headers.get('X-Rate-Limit-Retry-After-Seconds'));
+      const minutos = segundos > 0 ? Math.ceil(segundos / 60) : 3;
+      throw new Error(`RATE_LIMIT:${minutos}`);
+    }
+    if (!r.ok) {
+      throw new Error('Erro ao salvar no banco.');
+    }
     return r.json();
   })
   .then(() => {
@@ -348,7 +361,16 @@ function salvarPonto(lat, lng) {
   })
   .catch(erro => {
     console.error(erro);
-    alert("Não foi possível conectar ao servidor no momento. Tente novamente em alguns segundos.");
+    if (btnSalvar) {
+      btnSalvar.disabled = false;
+      btnSalvar.textContent = 'Salvar informações';
+    }
+    if (erro.message && erro.message.startsWith('RATE_LIMIT:')) {
+      const minutos = erro.message.split(':')[1];
+      alert(`Você já registrou 3 pontos seguidos. Aguarde cerca de ${minutos} minuto(s) para adicionar outro.`);
+    } else {
+      alert("Não foi possível conectar ao servidor no momento. Tente novamente em alguns segundos.");
+    }
   });
 }
 
