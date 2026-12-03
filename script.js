@@ -186,17 +186,30 @@ function escaparHTML(texto) {
               .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
 }
 
+function formatarBooleano(valor) {
+  if (valor === true) return 'Sim';
+  if (valor === false) return 'Não';
+  return 'Não informado';
+}
+
 function montarBalao(d) {
   let avistamento = 'Não';
   if (d.uapSighting) {
     const quando = d.uapSightingDateTime ? new Date(d.uapSightingDateTime).toLocaleString('pt-BR') : 'Data não informada';
     avistamento = `<span style="color:#ffbd94; font-weight:700;">SIM 🛸</span><br><small>(${escaparHTML(quando)})</small>`;
   }
+
+  const tipoLocal = escaparHTML(d.locationType) || 'Não informado';
+  const veioDeMapaPublico = d.locationType == null && d.isSafe == null && d.easyAccess == null;
+  const blocoAcessoSeguranca = veioDeMapaPublico
+    ? `<div style="margin: 6px 0; font-size: 12px; color: var(--mute);">Local puxado de mapas públicos. A segurança e a facilidade de acesso não foram verificadas, recomenda-se pesquisar antes.</div>`
+    : `<b>Seguro:</b> ${formatarBooleano(d.isSafe)} | <b>Acesso fácil:</b> ${formatarBooleano(d.easyAccess)}<br>`;
+
   return `
     <h3>${escaparHTML(d.name) || "Local sem nome"}</h3>
     <div style="line-height: 1.5;">
-      <b>Tipo:</b> ${escaparHTML(d.locationType)}<br>
-      <b>Seguro:</b> ${d.isSafe ? 'Sim' : 'Não'} | <b>Acesso fácil:</b> ${d.easyAccess ? 'Sim' : 'Não'}<br>
+      <b>Tipo:</b> ${tipoLocal}<br>
+      ${blocoAcessoSeguranca}
       <b>Visibilidade:</b> ${escaparHTML(d.starVisibility)}<br>
       ${d.observedAt ? `<b>Observado em:</b> ${new Date(d.observedAt).toLocaleDateString('pt-BR')}<br>` : ''}
       <b>Avistamento OVNI/UAP:</b> ${avistamento}
@@ -243,15 +256,18 @@ map.on('dblclick contextmenu', function (e) {
       <option value="Campo Aberto">Campo aberto</option>
       <option value="Área Urbana">Área urbana</option>
       <option value="Outro">Outro</option>
+      <option value="">Não sei informar</option>
     </select>
 
     <label class="form-label">O local é seguro?</label>
     <input type="radio" name="seguro" value="Sim" id="seguro_sim"> <label for="seguro_sim">Sim</label>
     <input type="radio" name="seguro" value="Não" id="seguro_nao"> <label for="seguro_nao">Não</label>
+    <input type="radio" name="seguro" value="Não sei" id="seguro_nao_sei" checked> <label for="seguro_nao_sei">Não sei dizer</label>
 
     <label class="form-label">O acesso é fácil?</label>
     <input type="radio" name="acesso" value="Sim" id="acesso_sim"> <label for="acesso_sim">Sim</label>
     <input type="radio" name="acesso" value="Não" id="acesso_nao"> <label for="acesso_nao">Não</label>
+    <input type="radio" name="acesso" value="Não sei" id="acesso_nao_sei" checked> <label for="acesso_nao_sei">Não sei dizer</label>
 
     <label class="form-label">Visibilidade das estrelas:</label>
     <select id="visibilidade" class="form-select">
@@ -306,6 +322,13 @@ function pegarValorRadio(nomeDoGrupo) {
   return "Não informado";
 }
 
+function parseRadioBooleano(nomeDoGrupo) {
+  const valor = pegarValorRadio(nomeDoGrupo);
+  if (valor === 'Sim') return true;
+  if (valor === 'Não') return false;
+  return null;
+}
+
 function salvarPonto(lat, lng) {
   if (document.getElementById('hp_check').value !== "") {
     map.removeLayer(marcadorTemporario);
@@ -337,10 +360,10 @@ const dataOvniInput = document.getElementById('data_ovni').value;
     latitude: lat,
     longitude: lng,
     name: nomeLocal,
-    locationType: document.getElementById('tipo_local').value,
-    isSafe: pegarValorRadio('seguro') === 'Sim',
-    easyAccess: pegarValorRadio('acesso') === 'Sim',
-       starVisibility: document.getElementById('visibilidade').value,
+    locationType: document.getElementById('tipo_local').value || null,
+    isSafe: parseRadioBooleano('seguro'),
+    easyAccess: parseRadioBooleano('acesso'),
+    starVisibility: document.getElementById('visibilidade').value,
     observedAt: dataObsInput ? new Date(dataObsInput + 'T12:00:00').toISOString() : null,
     uapSighting: ovni === 'Sim',
     uapSightingDateTime: ovni === 'Sim' && dataOvniInput ? new Date(dataOvniInput).toISOString() : null,
