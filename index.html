@@ -12,6 +12,71 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css">
 <link rel="stylesheet" href="style.css">
+
+<link rel="stylesheet" href="style.css">
+<style>
+
+<style>
+  /* dica de privacidade */
+  #como-usar .dica-privacidade {
+    margin-top: 10px;
+    font-size: 0.92em;
+    color: var(--mute);
+  }
+  #como-usar .dica-privacidade .dica-rotulo {
+    color: var(--peach);
+    font-weight: 700;
+  }
+
+  /* caixa "O céu muda!" */
+  #como-usar .nota-ceu {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  #como-usar .nota-arte {
+    flex: 0 0 auto;
+    width: 84px;
+    height: auto;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 0 8px rgba(157, 184, 255, 0.25));
+  }
+  #como-usar .nota-texto p { margin: 4px 0 0; }
+
+  /* animação: céu urbano → céu escuro → céu urbano */
+  .arte-ceu      { fill: #4a3560; animation: arte-ceu 8s infinite ease-in-out; }
+  .arte-brilho   { opacity: .5;   animation: arte-brilho 8s infinite ease-in-out; }
+  .arte-estrelas { opacity: 0;    animation: arte-estrelas 8s infinite ease-in-out; }
+
+  @keyframes arte-ceu {
+    0%, 15%  { fill: #4a3560; }
+    50%, 65% { fill: #050816; }
+    100%     { fill: #4a3560; }
+  }
+  @keyframes arte-brilho {
+    0%, 15%  { opacity: .5; }
+    50%, 65% { opacity: 0; }
+    100%     { opacity: .5; }
+  }
+  @keyframes arte-estrelas {
+    0%, 15%  { opacity: 0; }
+    50%, 65% { opacity: 1; }
+    100%     { opacity: 0; }
+  }
+
+  /* quem prefere sem movimento vê só o céu escuro e estrelado */
+  @media (prefers-reduced-motion: reduce) {
+    .arte-ceu, .arte-brilho, .arte-estrelas { animation: none; }
+    .arte-ceu { fill: #050816; }
+    .arte-brilho { opacity: 0; }
+    .arte-estrelas { opacity: 1; }
+  }
+</style>
+
+
+</style>
+</head>
+
 </head>
 <body class="modo-home">
 
@@ -66,15 +131,16 @@
 
 <!-- TELA 3: COMO USAR -->
 <div id="view-como-usar" class="tela-interna tela-oculta">
-  <section id="como-usar" class="conteudo-box">
+   <section id="como-usar" class="conteudo-box">
     <h2>Como usar</h2>
-    <p style="margin: 0 0 28px; color: var(--mute);">O Astro Mapa é aberto e colaborativo, sem necessidade de cadastro. Qualquer pessoa pode explorar registros existentes ou mapear novos pontos de observação em todo o Brasil.</p>
+    <p style="margin: 0 0 28px; color: var(--mute);">O Astro Mapa é aberto e colaborativo, sem necessidade de cadastro. Explore registros existentes ou adicione novos pontos de observação em qualquer lugar do Brasil.</p>
 
     <div class="step">
       <i>1</i>
       <div>
         <b>Procure o seu céu</b>
-        <p>Clique em "Minha localização" para centralizar o mapa onde você está ou use a barra de busca para pesquisar cidades, praias, mirantes, serras e estradas em qualquer região do país.</p>
+                <p>Clique em "Minha localização" para centralizar o mapa onde você está ou pesquise cidades, praias, mirantes, serras e outros lugares.</p>
+        <p class="dica-privacidade"><span class="dica-rotulo">Dica:</span> Para registrar o céu de casa ou do trabalho, você pode marcar um ponto público por perto, como uma praça ou um mirante, em vez do endereço exato.</p>
       </div>
     </div>
 
@@ -113,11 +179,45 @@
             </svg>
             <div>
               <strong>No celular</strong>
-              <span>Toque e segure no ponto do mapa para abrir o formulário.</span>
+              <span>Toque e segure no ponto desejado.</span>
             </div>
           </div>
         </div>
-        <p>Informe o tipo de lugar, a facilidade de acesso, a segurança e a visibilidade das estrelas, de céus ofuscados pela luz urbana até noites em que a Via Láctea aparece a olho nu. Se quiser, adicione um relato ou registre um avistamento incomum (OVNI/UAP).</p>
+        <p>Informe o tipo de lugar, o acesso, a segurança e a visibilidade das estrelas. Se quiser, adicione um relato ou registre um avistamento incomum (OVNI/UAP).</p>
+        <div class="nota-ceu">
+          <svg class="nota-arte" viewBox="0 0 20 16" shape-rendering="crispEdges" role="img" aria-label="Um céu que alterna entre iluminado pela cidade e escuro, cheio de estrelas">
+            <!-- moldura -->
+            <rect x="0" y="0" width="20" height="16" fill="#9db8ff"/>
+            <!-- céu (muda de cor) -->
+            <rect class="arte-ceu" x="1" y="1" width="18" height="11"/>
+            <!-- estrelas que sempre aparecem -->
+            <rect x="3" y="3" width="1" height="1" fill="#fff"/>
+            <rect x="15" y="2" width="1" height="1" fill="#fff"/>
+            <!-- estrelas que surgem quando escurece -->
+            <g class="arte-estrelas">
+              <rect x="6" y="2" width="1" height="1" fill="#8efdfe"/>
+              <rect x="9" y="4" width="1" height="1" fill="#fff"/>
+              <rect x="12" y="3" width="1" height="1" fill="#8efdfe"/>
+              <rect x="17" y="5" width="1" height="1" fill="#fff"/>
+              <rect x="4" y="6" width="1" height="1" fill="#fff"/>
+              <rect x="14" y="7" width="1" height="1" fill="#8efdfe"/>
+              <rect x="8" y="7" width="1" height="1" fill="#fff"/>
+              <rect x="2" y="9" width="1" height="1" fill="#8efdfe"/>
+              <rect x="16" y="9" width="1" height="1" fill="#fff"/>
+              <rect x="11" y="6" width="1" height="1" fill="#ffbd94"/>
+            </g>
+            <!-- brilho da cidade no horizonte -->
+            <rect class="arte-brilho" x="1" y="9" width="18" height="3" fill="#ffbd94"/>
+            <!-- morro e chão -->
+            <rect x="5" y="11" width="6" height="1" fill="#02030b"/>
+            <rect x="6" y="10" width="4" height="1" fill="#02030b"/>
+            <rect x="1" y="12" width="18" height="3" fill="#02030b"/>
+          </svg>
+          <div class="nota-texto">
+            <b>O céu muda!</b>
+            <p>Cada pino representa as condições observadas naquele momento. Você também pode registrar experiências passadas, informando a data aproximada da observação.</p>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -125,7 +225,45 @@
       <i>3</i>
       <div>
         <b>Olhe para cima</b>
-        <p>Toque nos pinos luminosos deixados por outros observadores para ver a qualidade do céu, os relatos e as coordenadas exatas. Use o mapa para descobrir onde o céu escuro ainda resiste e planejar sua próxima observação.</p>
+        <p>Toque nos pontos para conhecer as condições do céu, ler relatos e consultar coordenadas. Use os registros para descobrir novos lugares e planejar sua próxima observação.</p>
+      </div>
+    </div>
+
+    <div class="preservar">
+      <svg class="preservar-arte" viewBox="0 0 21 15" shape-rendering="crispEdges" role="img" aria-label="Uma estrela brilhando sobre uma pequena muda nascendo da terra">
+        <rect x="2" y="2" width="1" height="1" fill="#9db8ff" opacity=".7"/>
+        <rect x="17" y="1" width="1" height="1" fill="#9db8ff" opacity=".7"/>
+        <rect x="4" y="6" width="1" height="1" fill="#67e8f9" opacity=".6"/>
+        <rect x="16" y="5" width="1" height="1" fill="#67e8f9" opacity=".6"/>
+        <rect x="19" y="7" width="1" height="1" fill="#9db8ff" opacity=".5"/>
+        <rect x="1" y="9" width="1" height="1" fill="#9db8ff" opacity=".5"/>
+        <rect x="10" y="0" width="1" height="5" fill="#ffbd94"/>
+        <rect x="8" y="2" width="5" height="1" fill="#ffbd94"/>
+        <rect x="10" y="2" width="1" height="1" fill="#fff"/>
+        <rect x="10" y="5" width="1" height="1" fill="#ffbd94" opacity=".55"/>
+        <rect x="10" y="6" width="1" height="1" fill="#ffbd94" opacity=".3"/>
+        <rect x="7" y="7" width="2" height="1" fill="#86efac"/>
+        <rect x="8" y="8" width="2" height="1" fill="#4ade80"/>
+        <rect x="12" y="7" width="2" height="1" fill="#86efac"/>
+        <rect x="11" y="8" width="2" height="1" fill="#4ade80"/>
+        <rect x="10" y="9" width="1" height="3" fill="#4ade80"/>
+        <rect x="3" y="12" width="15" height="1" fill="#4ade80"/>
+        <rect x="1" y="13" width="19" height="2" fill="#1b2550"/>
+        <rect x="1" y="13" width="19" height="1" fill="#2a3875"/>
+      </svg>
+
+      <div class="preservar-texto">
+        <h3>Preserve o que você encontrou</h3>
+        <p>O Astro Mapa busca valorizar os lugares onde ainda podemos contemplar o céu e incentivar discussões sobre sua preservação no Brasil.</p>
+        <p>Os pontos são referências de observação, não convites à exploração irresponsável.</p>
+        <p><b>Ao visitar um local:</b></p>
+        <ul>
+          <li>Respeite a natureza, a fauna e as comunidades do entorno.</li>
+          <li>Não deixe lixo nem provoque danos ou depredações.</li>
+          <li>Evite som alto e comportamentos que perturbem o ambiente.</li>
+          <li>Respeite propriedades privadas e as regras de acesso.</li>
+        </ul>
+        <p class="preservar-fecho">Esses lugares são de todos. Ajude a preservá-los para que outras pessoas também possam apreciá-los.</p>
       </div>
     </div>
   </section>

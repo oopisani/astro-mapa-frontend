@@ -418,19 +418,25 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 .btn-salvar:hover { background: var(--ice); }
 
 .pino-pulsante {
-  width: 14px;
-  height: 14px;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--pino-size, 14px);
+  height: var(--pino-size, 14px);
   background: var(--peach);
   border-radius: 50%;
-  box-shadow: 0 0 12px var(--peach), 0 0 24px rgba(255, 189, 148, 0.6);
+  box-shadow:
+    0 0 var(--pino-glow, 12px) var(--peach),
+    0 0 calc(var(--pino-glow, 12px) * 2) rgba(255, 189, 148, 0.6);
   animation: pulse-pin 2s infinite ease-in-out;
   cursor: pointer;
 }
 @keyframes pulse-pin {
-  0% { transform: scale(0.9); box-shadow: 0 0 8px var(--peach); }
-  50% { transform: scale(1.3); box-shadow: 0 0 16px var(--peach), 0 0 32px rgba(255, 189, 148, 0.8); }
-  100% { transform: scale(0.9); box-shadow: 0 0 8px var(--peach); }
+  0%   { transform: scale(0.9); }
+  50%  { transform: scale(1.25); }
+  100% { transform: scale(0.9); }
 }
+.zoom-longe .pino-pulsante { animation: none; }
 
 /* ===== SEÇÕES INTERNAS (COMO USAR, POLUIÇÃO, SOBRE) ===== */
 section.conteudo-box {
@@ -828,6 +834,54 @@ footer {
     animation: none;
     transition: none;
   }
+}
+
+.step .nota-ceu {
+  margin-top: 26px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--peach);
+  background: rgba(255, 189, 148, 0.06);
+  border-radius: 0 12px 12px 0;
+  font-size: 0.95em;
+}
+.nota-ceu b { color: var(--peach); }
+
+/* ===== PRESERVE O QUE VOCÊ ENCONTROU ===== */
+.preservar {
+  display: flex;
+  align-items: center;
+  gap: clamp(18px, 4vw, 32px);
+  margin-top: 36px;
+  padding: clamp(18px, 4vw, 28px);
+  background: rgba(255, 189, 148, 0.05);
+  border: 1px solid rgba(255, 189, 148, 0.25);
+  border-radius: 22px;
+}
+.preservar-arte {
+  flex: 0 0 auto;
+  width: clamp(96px, 20vw, 140px);
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 10px rgba(255, 189, 148, 0.35));
+}
+.preservar-texto h3 {
+  margin: 0 0 10px;
+  color: var(--peach);
+}
+.preservar-texto p {
+  margin: 0 0 10px;
+  color: var(--mute);
+  line-height: 1.6;
+}
+.preservar-texto p:last-child { margin-bottom: 0; }
+#como-usar .preservar-fecho {
+  font-style: italic;
+  color: var(--peach);
+}
+
+@media (max-width: 640px) {
+  .preservar { flex-direction: column; text-align: left; }
+  .preservar-arte { width: 110px; }
 }
 
 /* ===== MOBILE (<= 640px) ===== */

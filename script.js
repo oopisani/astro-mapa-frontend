@@ -77,6 +77,18 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19
 }).addTo(map);
 
+// Tamanho e brilho dos pinos acompanham o zoom
+function ajustarPinos() {
+  const z = map.getZoom();
+  const t = Math.max(0, Math.min(1, (z - 6) / 8)); // 0 (longe) → 1 (perto)
+  const el = map.getContainer();
+  el.style.setProperty('--pino-size', (4 + 10 * t).toFixed(1) + 'px');
+  el.style.setProperty('--pino-glow', (2 + 10 * t).toFixed(1) + 'px');
+  el.classList.toggle('zoom-longe', z < 9);
+}
+map.on('zoomend', ajustarPinos);
+ajustarPinos();
+
 map.on('popupopen', () => map.getContainer().classList.add('popup-open'));
 map.on('popupclose', () => map.getContainer().classList.remove('popup-open'));
 
@@ -186,6 +198,7 @@ function montarBalao(d) {
       <b>Tipo:</b> ${escaparHTML(d.locationType)}<br>
       <b>Seguro:</b> ${d.isSafe ? 'Sim' : 'Não'} | <b>Acesso fácil:</b> ${d.easyAccess ? 'Sim' : 'Não'}<br>
       <b>Visibilidade:</b> ${escaparHTML(d.starVisibility)}<br>
+      ${d.observedAt ? `<b>Observado em:</b> ${new Date(d.observedAt).toLocaleDateString('pt-BR')}<br>` : ''}
       <b>Avistamento OVNI/UAP:</b> ${avistamento}
       <hr>
       <b>Momento especial:</b><br>
@@ -250,6 +263,10 @@ map.on('dblclick contextmenu', function (e) {
       <option value="Não sei informar">Não sei informar</option>
     </select>
 
+    <label class="form-label">Quando você observou o céu? (opcional)</label>
+    <input type="date" id="data_observacao" class="form-input">
+    <small style="opacity:.7;">Deixe em branco se foi agora. Pode ser uma data aproximada.</small>
+
     <label class="form-label">Houve avistamento de OVNI / UAP?</label>
     <input type="radio" name="ovni" value="Sim" id="ovni_sim"> <label for="ovni_sim">Sim</label>
     <input type="radio" name="ovni" value="Não" id="ovni_nao" checked> <label for="ovni_nao">Não</label>
@@ -303,7 +320,13 @@ function salvarPonto(lat, lng) {
   const nomeLocal = document.getElementById('nome_local').value.trim();
   const momento = document.getElementById('momento').value.trim();
   const ovni = pegarValorRadio('ovni');
-  const dataOvniInput = document.getElementById('data_ovni').value;
+const dataOvniInput = document.getElementById('data_ovni').value;
+  const dataObsInput = document.getElementById('data_observacao').value;
+
+  if (dataObsInput && new Date(dataObsInput + 'T12:00:00') > new Date()) {
+    alert("A data da observação não pode estar no futuro.");
+    return;
+  }
 
   if (contemHtmlOuPayloadInvalido(nomeLocal) || contemHtmlOuPayloadInvalido(momento)) {
     alert("Envio bloqueado: Não é permitido inserir códigos HTML, tags (< >), scripts ou links nos campos.");
@@ -317,7 +340,8 @@ function salvarPonto(lat, lng) {
     locationType: document.getElementById('tipo_local').value,
     isSafe: pegarValorRadio('seguro') === 'Sim',
     easyAccess: pegarValorRadio('acesso') === 'Sim',
-    starVisibility: document.getElementById('visibilidade').value,
+       starVisibility: document.getElementById('visibilidade').value,
+    observedAt: dataObsInput ? new Date(dataObsInput + 'T12:00:00').toISOString() : null,
     uapSighting: ovni === 'Sim',
     uapSightingDateTime: ovni === 'Sim' && dataOvniInput ? new Date(dataOvniInput).toISOString() : null,
     significantMoment: momento,
@@ -365,6 +389,10 @@ function salvarPonto(lat, lng) {
       btnSalvar.disabled = false;
       btnSalvar.textContent = 'Salvar informações';
     }
+    // TODO: o ramo RATE_LIMIT só dispara quando o backend envia o header CORS no 429.
+    // Hoje o 429 sai sem Access-Control-Allow-Origin e o fetch falha antes (cai no else).
+    // Para mostrar o tempo exato de espera: registrar o CorsFilter com FilterRegistrationBean
+    // (setOrder(Ordered.HIGHEST_PRECEDENCE)) no WebConfig.java, antes do Bucket4j.
     if (erro.message && erro.message.startsWith('RATE_LIMIT:')) {
       const minutos = erro.message.split(':')[1];
       alert(`Você já registrou 3 pontos seguidos. Aguarde cerca de ${minutos} minuto(s) para adicionar outro.`);
